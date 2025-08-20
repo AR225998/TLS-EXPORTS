@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>T/S Exporters — Vibrant Product Showcase</title>
+<meta name="description" content="T/S Exporters product showcase with colorful design, animated cards, and click-to-chat on WhatsApp." />
+<style>
+/* ------------------ THEME ------------------ */
+:root{
+  /* Vibrant, positive palette */
+  --bg-deep: #0b0f1e;
+  --bg-1: #0a1f3f;
+  --bg-2: #082c49;
+  --glass: rgba(255,255,255,.08);
+  --text: #ecf2f8;
+  --muted:#9fb3c8;
+  --accent: #27e0b3;         /* emerald-mint */
+  --accent-2: #7c5cff;       /* violet */
+  --accent-3: #ff8a00;       /* orange */
+  --ring: rgba(39,224,179,.45);
+  --ok: #22c55e;
+  --chip: rgba(255,255,255,.14);
+}
+
+/* Subtle reset */
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  font-family: Inter, ui-sans-serif, system-ui, Segoe UI, Roboto, Arial, sans-serif;
+  color:var(--text);
+  background: radial-gradient(1200px 800px at -10% -10%, rgba(124,92,255,.18), transparent 40%),
+              radial-gradient(1000px 700px at 110% 10%,  rgba(39,224,179,.15), transparent 45%),
+              linear-gradient(160deg, var(--bg-1), var(--bg-2));
+  overflow-x:hidden;
+}
+
+/* Animated gradient blobs (fun but subtle) */
+.blob{ position:fixed; filter: blur(60px); opacity:.45; z-index:-1; pointer-events:none; }
+.blob--a{ width:520px; height:520px; background:#7c5cff; top:-80px; left:-120px; border-radius:50%;
+          animation: floatA 18s ease-in-out infinite; }
+.blob--b{ width:640px; height:640px; background:#27e0b3; bottom:-160px; right:-120px; border-radius:50%;
+          animation: floatB 22s ease-in-out infinite; }
+@keyframes floatA{ 0%,100%{transform:translate(0,0)} 50%{transform:translate(60px,40px)} }
+@keyframes floatB{ 0%,100%{transform:translate(0,0)} 50%{transform:translate(-80px,-40px)} }
+
+@media (prefers-reduced-motion: reduce){
+  .blob{animation:none}
+}
+
+/* Shell / header */
+.container{ max-width:1280px; margin:auto; padding:28px 18px 80px }
+header{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:16px }
+.brand{
+  font-weight:900; letter-spacing:.2px; font-size: clamp(20px, 2vw + 12px, 30px);
+  background: linear-gradient(120deg,#fff, #7c5cff 40%, #27e0b3 70%, #ff8a00);
+  background-clip:text; -webkit-background-clip:text; color:transparent;
+  text-shadow: 0 10px 30px rgba(0,0,0,.35);
+}
+.profile{
+  width:42px; height:42px; border-radius:50%;
+  background: conic-gradient(from 180deg, #27e0b3, #7c5cff, #ff8a00, #27e0b3);
+  box-shadow: 0 8px 30px rgba(0,0,0,.4); border:2px solid rgba(255,255,255,.35);
+}
+
+/* Toolbar */
+.toolbar{
+  display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:10px 0 22px;
+}
+.search{
+  flex:1 1 320px; min-width:260px; position:relative;
+}
+.search input{
+  width:100%; padding:14px 42px 14px 16px; border-radius:14px; border:1px solid rgba(255,255,255,.12);
+  background:rgba(255,255,255,.06); color:var(--text); outline:none;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.05), 0 8px 28px rgba(0,0,0,.25);
+}
+.search input:focus{ box-shadow:0 0 0 6px var(--ring) }
+.search .hint{ position:absolute; right:12px; top:50%; transform:translateY(-50%); color:var(--muted); font-size:.9rem }
+
+.chips{ display:flex; flex-wrap:wrap; gap:8px }
+.chip{
+  padding:8px 12px; border-radius:999px; background:var(--chip);
+  border:1px solid rgba(255,255,255,.12); cursor:pointer; user-select:none
+}
+.chip[aria-pressed="true"]{ background:linear-gradient(135deg, rgba(124,92,255,.4), rgba(39,224,179,.35)); }
+
+/* Grid */
+.grid{ display:grid; gap:18px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width:1100px){ .grid{ grid-template-columns: repeat(3, 1fr) } }
+@media (max-width:780px) { .grid{ grid-template-columns: repeat(2, 1fr) } }
+@media (max-width:480px){ .grid{ grid-template-columns: 1fr } }
+
+/* Cards — colorful, glassy, with hover shine */
+.card{
+  position:relative; overflow:hidden; border-radius:20px; background:rgba(255,255,255,.04);
+  outline:1px solid rgba(255,255,255,.12);
+  box-shadow: 0 12px 32px rgba(0,0,0,.35);
+  transform: translateY(0); transition: transform .35s cubic-bezier(.2,.8,.2,1);
+  will-change: transform;
+}
+.card:focus-within{ box-shadow: 0 0 0 6px var(--ring) }
+.card:hover{ transform: translateY(-6px) }
+
+.card .media{
+  aspect-ratio: 1/1; width:100%; display:block; object-fit:cover;
+  filter: saturate(1.08) contrast(1.02);
+  transition: transform .5s cubic-bezier(.2,.8,.2,1);
+}
+.card:hover .media{ transform: scale(1.06) }
+
+.card .shine{
+  content:""; position:absolute; inset:-100% -60%; background:
+  linear-gradient(60deg, rgba(255,255,255,.0) 30%, rgba(255,255,255,.35) 50%, rgba(255,255,255,.0) 70%);
+  transform: translateX(-30%) rotate(10deg); transition: transform .8s ease;
+  mix-blend-mode: screen; pointer-events:none;
+}
+.card:hover .shine{ transform: translateX(60%) rotate(10deg) }
+
+.badge{
+  position:absolute; top:12px; left:12px; padding:6px 10px; border-radius:999px;
+  background: linear-gradient(135deg, rgba(39,224,179,.8), rgba(124,92,255,.8));
+  color:#06111a; font-weight:700; border:1px solid rgba(255,255,255,.25);
+}
+
+.card .info{
+  position:absolute; left:0; right:0; bottom:0; padding:14px;
+  background:linear-gradient(180deg, transparent 0, rgba(0,0,0,.65) 60%);
+}
+.title{ font-weight:800; text-shadow: 0 3px 15px rgba(0,0,0,.55) }
+.sub{ color:var(--muted) }
+
+.view-btn{
+  position:absolute; top:12px; right:12px; border:none; cursor:pointer; font-weight:800;
+  border-radius:999px; padding:8px 12px; color:#06111a;
+  background: linear-gradient(135deg, #27e0b3, #7c5cff);
+  box-shadow: 0 12px 26px rgba(0,0,0,.35); transition: transform .25s;
+}
+.view-btn:hover{ transform: translateY(-2px) }
+
+/* ------------- Modal (WAI-ARIA dialog) ------------- */
+.backdrop{
+  position:fixed; inset:0; background: rgba(0,0,0,.65);
+  display:none; align-items:center; justify-content:center; padding:18px; z-index:60;
+}
+.backdrop[data-open="true"]{ display:flex }
+.modal{
+  width:min(1080px, 100%); max-height:88vh; overflow:auto; border-radius:22px;
+  background:#0f1730; outline:1px solid rgba(255,255,255,.12);
+  box-shadow:0 40px 120px rgba(0,0,0,.6);
+  transform: scale(.96) translateY(10px); opacity:0;
+  transition: transform .32s cubic-bezier(.2,.8,.2,1), opacity .32s;
+}
+.backdrop[data-open="true"] .modal{ transform:scale(1) translateY(0); opacity:1 }
+
+.modal-head{
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  padding:18px 22px; border-bottom:1px solid rgba(255,255,255,.12)
+}
+.modal-title{ font-weight:900; letter-spacing:.3px }
+.close{ background:transparent; color:var(--text); border:none; font-size:26px; cursor:pointer }
+
+.modal-body{ display:grid; grid-template-columns: 1.3fr .9fr; gap:22px; padding:22px }
+@media (max-width:900px){ .modal-body{ grid-template-columns: 1fr } }
+
+.viewer img{ width:100%; aspect-ratio: 4/3; object-fit:cover; border-radius:16px }
+.thumbs{ display:grid; grid-template-columns:repeat(5,1fr); gap:10px; margin-top:10px }
+.thumbs img{
+  width:100%; aspect-ratio:1/1; object-fit:cover; border-radius:12px;
+  opacity:.78; outline:1px solid rgba(255,255,255,.12); cursor:pointer; transition:opacity .2s, transform .2s;
+}
+.thumbs img[aria-selected="true"]{ opacity:1; transform: scale(1.02); outline-color: var(--accent) }
+
+.specs{ display:grid; gap:8px; font-size: .98rem }
+.specs dt{ color:var(--muted) }
+.specs dd{ margin:0 0 10px 0 }
+.actions{ display:flex; gap:10px; flex-wrap:wrap; margin-top:12px }
+
+.wa{
+  display:inline-flex; align-items:center; gap:8px; border:none; cursor:pointer; font-weight:900;
+  padding:12px 14px; border-radius:14px; color:#04161a;
+  background: linear-gradient(135deg, #22c55e, #27e0b3);
+}
+.secondary{
+  display:inline-flex; align-items:center; gap:8px; border:none; cursor:pointer; font-weight:800;
+  padding:12px 14px; border-radius:14px; color:#0f1730;
+  background: linear-gradient(135deg, #ffd166, #ff8a00);
+}
+
+.help{ color:var(--muted); font-size:.88rem; margin-top:6px }
+.kbd{ padding:.05rem .45rem; border-radius:.35rem; border:1px solid rgba(255,255,255,.2) }
+
+/* Keyboard focus */
+button:focus, .chip:focus, .view-btn:focus, .thumbs img:focus{ outline:6px solid var(--ring); outline-offset:2px }
+
+/* Prefer reduced motion */
+@media (prefers-reduced-motion: reduce){
+  .card:hover .media, .card:hover, .card .shine{ transition:none }
+}
+</style>
+</head>
+<body>
+  <!-- background blobs -->
+  <div class="blob blob--a"></div>
+  <div class="blob blob--b"></div>
+
+  <div class="container">
+    <header>
+      <div class="brand">T/S EXPORTERS</div>
+      <div class="profile" title="Profile"></div>
+    </header>
+
+    <!-- Toolbar: search + category chips -->
+    <div class="toolbar" role="search">
+      <div class="search">
+        <input id="searchInput" type="search" placeholder="Search products (e.g., rice, turmeric, towels)" aria-label="Search products" />
+        <span class="hint">⌘/<span class="sr"> or </span><span class="kbd">Ctrl</span></span>
+      </div>
+      <div class="chips" aria-label="Filter by category">
+        <button class="chip" data-filter="all" aria-pressed="true">All</button>
+        <button class="chip" data-filter="Food Grains">Food Grains</button>
+        <button class="chip" data-filter="Spices">Spices</button>
+        <button class="chip" data-filter="Textiles">Textiles</button>
+        <button class="chip" data-filter="Beverages">Beverages</button>
+      </div>
+    </div>
+
+    <!-- Product grid -->
+    <section aria-label="Products">
+      <div id="grid" class="grid"></div>
+    </section>
+  </div>
+
+  <!-- Modal / dialog -->
+  <div id="backdrop" class="backdrop" data-open="false" role="dialog" aria-modal="true" aria-labelledby="dialogTitle" aria-describedby="dialogDesc" hidden>
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="dialogTitle" class="modal-title">Product</h2>
+        <button id="closeBtn" class="close" aria-label="Close dialog">✕</button>
+      </div>
+      <div class="modal-body">
+        <section class="viewer" aria-label="Image gallery">
+          <img id="mainImg" src="" alt="">
+          <div class="thumbs" id="thumbs" role="listbox" aria-label="More images"></div>
+          <div class="help">Tip: use <span class="kbd">←</span>/<span class="kbd">→</span> to switch images.</div>
+        </section>
+        <section>
+          <p id="dialogDesc" class="help">Review specs and contact us instantly on WhatsApp.</p>
+          <dl class="specs">
+            <dt>Quality</dt><dd id="q"></dd>
+            <dt>Quantity (Min)</dt><dd id="min"></dd>
+            <dt>Quantity (Max)</dt><dd id="max"></dd>
+          </dl>
+          <div class="actions">
+            <button id="waBtn" class="wa" type="button">💬 Chat on WhatsApp</button>
+            <button id="nextImg" class="secondary" type="button">▶ Next Image</button>
+          </div>
+          <div class="help">WhatsApp opens with a pre-filled message to <b>+91-7708949347</b>.</div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+<script>
+/* ------------------ DATA ------------------ */
+const PRODUCTS = [
+  {
+    title: "Basmati Rice",
+    category: "Food Grains",
+    quality: "Premium 1121 • Extra Long Grain • Silky Sortex",
+    min: "5 MT", max: "500 MT",
+    images: [
+      "https://images.unsplash.com/photo-1516685018646-549198525c1b",
+      "https://images.unsplash.com/photo-1526318472351-c75fcf070305",
+      "https://images.unsplash.com/photo-1604908177225-df1b6c1a151b",
+      "https://images.unsplash.com/photo-1604908554049-1f0f1e9f9cb2",
+      "https://images.unsplash.com/photo-1504754524776-8f4f37790ca0"
+    ]
+  },
+  {
+    title: "Turmeric Fingers",
+    category: "Spices",
+    quality: "Curcumin 3%–5% • Grade A • Clean & Dry",
+    min: "1 MT", max: "100 MT",
+    images: [
+      "https://images.unsplash.com/photo-1601004890684-d8cbf643f5f2",
+      "https://images.unsplash.com/photo-1524593318770-ef6c3f5f0ad7",
+      "https://images.unsplash.com/photo-1587049352836-0d49e0d2bbe3",
+      "https://images.unsplash.com/photo-1596040033229-ffcb9e9279d1",
+      "https://images.unsplash.com/photo-1576045057995-568f588f82fb"
+    ]
+  },
+  {
+    title: "Cotton Towels",
+    category: "Textiles",
+    quality: "100% Cotton • 500 GSM • Reactive Dye",
+    min: "1,000 pcs", max: "100,000 pcs",
+    images: [
+      "https://images.unsplash.com/photo-1582582494700-8b6b5480bec6",
+      "https://images.unsplash.com/photo-1582582429416-4f5da2b5c5a5",
+      "https://images.unsplash.com/photo-1582582406101-3e772d2c5f05",
+      "https://images.unsplash.com/photo-1582582430290-e3b9b5dc50d0",
+      "https://images.unsplash.com/photo-1516826171652-2b4b0b80d52c"
+    ]
+  },
+  {
+    title: "Ground Coffee",
+    category: "Beverages",
+    quality: "Arabica Blend • Grade AA • Medium Roast",
+    min: "500 kg", max: "50 MT",
+    images: [
+      "https://images.unsplash.com/photo-1509042239860-f550ce710b93",
+      "https://images.unsplash.com/photo-1517686469429-8bdb88b9f907",
+      "https://images.unsplash.com/photo-1459755486867-b55449bb39ff",
+      "https://images.unsplash.com/photo-1447933601403-0c6688de566e",
+      "https://images.unsplash.com/photo-1422207258071-70754198c4a2"
+    ]
+  }
+];
+
+/* ------------------ RENDER CARDS ------------------ */
+const grid = document.getElementById('grid');
+function renderCards(list){
+  grid.innerHTML = "";
+  list.forEach((p, idx) => {
+    const art = document.createElement('article');
+    art.className = 'card';
+    art.innerHTML = `
+      <img class="media" src="${p.images[0]}?w=900" alt="${p.title}" loading="lazy">
+      <div class="shine"></div>
+      <span class="badge">${p.category}</span>
+      <button class="view-btn" aria-label="View ${p.title} details">View</button>
+      <div class="info">
+        <div class="title">${p.title}</div>
+        <div class="sub">Click to view details</div>
+      </div>
+    `;
+    const btn = art.querySelector('.view-btn');
+    btn.addEventListener('click', () => openDialog(p, btn));
+    art.addEventListener('keydown', e=>{
+      if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openDialog(p, btn); }
+    });
+    grid.appendChild(art);
+  });
+}
+renderCards(PRODUCTS);
+
+/* ------------------ SEARCH / FILTER ------------------ */
+const chips = [...document.querySelectorAll('.chip')];
+const input = document.getElementById('searchInput');
+
+chips.forEach(ch => ch.addEventListener('click', ()=>{
+  chips.forEach(c => c.setAttribute('aria-pressed','false'));
+  ch.setAttribute('aria-pressed','true');
+  filter();
+}));
+input.addEventListener('input', filter);
+window.addEventListener('keydown', e=>{
+  if((e.metaKey || e.ctrlKey) && e.key === '/'){ e.preventDefault(); input.focus(); }
+});
+
+function filter(){
+  const term = input.value.trim().toLowerCase();
+  const active = chips.find(c => c.getAttribute('aria-pressed')==='true')?.dataset.filter || 'all';
+  const filtered = PRODUCTS.filter(p=>{
+    const catOk = active==='all' ? true : p.category===active;
+    const termOk = term==="" ? true : (p.title.toLowerCase().includes(term) || p.category.toLowerCase().includes(term) || p.quality.toLowerCase().includes(term));
+    return catOk && termOk;
+  });
+  renderCards(filtered);
+}
+
+/* ------------------ MODAL / DIALOG ------------------ */
+const backdrop = document.getElementById('backdrop');
+const closeBtn = document.getElementById('closeBtn');
+const mainImg  = document.getElementById('mainImg');
+const thumbs   = document.getElementById('thumbs');
+const qEl = document.getElementById('q');
+const minEl = document.getElementById('min');
+const maxEl = document.getElementById('max');
+const waBtn = document.getElementById('waBtn');
+const nextBtn = document.getElementById('nextImg');
+
+const WHATSAPP_NUMBER = "917708948347"; // +91 7708948347 (no + per WhatsApp docs)
+
+let lastTrigger = null;
+let imgList = [];
+let imgIndex = 0;
+
+function openDialog(p, trigger){
+  lastTrigger = trigger;
+
+  document.getElementById('dialogTitle').textContent = p.title;
+  document.getElementById('dialogDesc').textContent = "Review specs and contact us instantly on WhatsApp.";
+
+  // images
+  imgList = p.images;
+  imgIndex = 0;
+  setMain(imgList[imgIndex]);
+  thumbs.innerHTML = "";
+  imgList.forEach((src,i)=>{
+    const im = document.createElement('img');
+    im.src = src + "?w=400";
+    im.alt = `${p.title} ${i+1}`;
+    if(i===0) im.setAttribute("aria-selected","true");
+    im.addEventListener('click', ()=> select(i));
+    thumbs.appendChild(im);
+  });
+
+  // specs
+  qEl.textContent = p.quality;
+  minEl.textContent = p.min;
+  maxEl.textContent = p.max;
+
+  // WhatsApp prefilled message
+  const msg = `Hello, I'm interested in ${p.title}. Quality: ${p.quality}. Please share price and shipping details.`;
+  const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+  waBtn.onclick = ()=> window.open(url, "_blank", "noopener");
+
+  // show
+  backdrop.dataset.open = "true";
+  backdrop.hidden = false;
+  closeBtn.focus();
+  document.addEventListener('keydown', onKeydown);
+}
+
+function closeDialog(){
+  backdrop.dataset.open = "false";
+  backdrop.hidden = true;
+  document.removeEventListener('keydown', onKeydown);
+  if(lastTrigger) lastTrigger.focus();
+}
+
+function onKeydown(e){
+  if(e.key === 'Escape') closeDialog();
+  if(e.key === 'ArrowRight'){ next(); }
+  if(e.key === 'ArrowLeft'){ prev(); }
+  // simple focus trap
+  const focusables = backdrop.querySelectorAll('button,[href],input,select,textarea,[tabindex]:not([tabindex="-1"])');
+  const first = focusables[0], last = focusables[focusables.length-1];
+  if(e.key === 'Tab'){
+    if(e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
+    else if(!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
+  }
+}
+
+function setMain(src){
+  mainImg.src = src + "?w=1200";
+}
+function select(i){
+  imgIndex = i;
+  setMain(imgList[imgIndex]);
+  [...thumbs.children].forEach(t => t.removeAttribute('aria-selected'));
+  thumbs.children[imgIndex].setAttribute('aria-selected','true');
+}
+function next(){ imgIndex = (imgIndex + 1) % imgList.length; select(imgIndex); }
+function prev(){ imgIndex = (imgIndex - 1 + imgList.length) % imgList.length; select(imgIndex); }
+
+nextBtn.addEventListener('click', next);
+closeBtn.addEventListener('click', closeDialog);
+backdrop.addEventListener('click', e => { if(e.target === backdrop) closeDialog(); });
+
+/* Accessibility note:
+   - role="dialog" + aria-modal + labeledby/desc ensure screen readers announce the dialog.
+   - We implement a basic focus trap + Escape to close, following WAI-ARIA APG guidance. */
+</script>
+</body>
+</html>
